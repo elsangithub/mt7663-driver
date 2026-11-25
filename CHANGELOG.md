@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.14] - 2026-11-25
+
+### Fixed
+- **IPv4/IPv6 TX Checksum Offload Separation (`os/linux/gl_kal.c`)**:
+  - Updated `kalQueryTxChksumOffloadParam` to set `TX_CS_IP_GEN | TX_CS_TCP_UDP_GEN` exclusively for IPv4 (`ETH_P_IP`) packets, and `TX_CS_TCP_UDP_GEN` only for IPv6 (`ETH_P_IPV6`) packets, preventing invalid IPv4 header checksum offload flags on IPv6 TCP/UDP frames.
+- **`main_thread` Native SMP CPU Affinity (`os/linux/gl_kal.c`)**:
+  - Added `set_cpus_allowed_ptr` off-CPU0 affinity to `main_thread` (matching `hif_thread` and `rx_thread`), isolating outgoing TX packet and TCP ACK processing from CPU 0 contention.
+- **Proactive MTU 1408 Black-Hole Mitigation & TCPMSS Clamping (`system/`)**:
+  - Updated `99-mt7663-throughput.conf` with `net.ipv4.tcp_mtu_probing = 2` and `net.ipv4.tcp_slow_start_after_idle = 0`.
+  - Bundled namespaced `mt7663-network-tune.sh` and `mt7663-network-tune.service` to apply `TCPMSS --clamp-mss-to-pmtu` across both `iptables` (IPv4) and `ip6tables` (IPv6).
+
+### Changed
+- **Low-Latency WebSocket Firmware Profile (`system/lib/firmware/wifi_mt7661.cfg`)**:
+  - Disabled A-MSDU TX aggregation (`AmsduInAmpduTx 0`, `VhtAmsduInAmpduTx 0`) to prevent small-frame batching jitter on real-time streams, while retaining high TX queue drain loops (`HifTxLoop 32`, `OsTxLoop 16`) and radio link robustness (`StbcRx 1`, `StaVHTBfee 1`).
+
 ## [1.0.13] - 2026-11-24
 
 ### Fixed

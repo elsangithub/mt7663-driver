@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-VERSION="1.0.13"
+VERSION="1.0.14"
 
 # Detect existing registrations dynamically
 OLD_VERSIONS=$(dkms status -m mt7663 2>/dev/null | awk -F'[/,]' '{print $2}' | sort -u)
@@ -48,10 +48,12 @@ udevadm control --reload-rules 2>/dev/null || true
 udevadm trigger 2>/dev/null || true
 /usr/lib/udev/mt7663-irq-tune.sh 2>/dev/null || true
 
-# Enable SDIO unbind service on shutdown/reboot to guarantee clean MT7663 hardware reset
+# Enable SDIO unbind and TCPMSS network tuning services
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload 2>/dev/null || true
     systemctl enable mt7663-shutdown.service 2>/dev/null || true
+    systemctl enable mt7663-network-tune.service 2>/dev/null || true
+    systemctl start mt7663-network-tune.service 2>/dev/null || true
 fi
 ip link set wlan0 up 2>/dev/null || true
 systemctl restart wpa_supplicant 2>/dev/null || true

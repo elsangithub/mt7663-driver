@@ -707,17 +707,10 @@ void kalQueryTxChksumOffloadParam(IN void *pvPacket,
 	ASSERT(pucFlag);
 
 	if (skb->ip_summed == CHECKSUM_PARTIAL) {
-#if DBG
-		/* Kevin: do double check, we can remove this part in Normal
-		 * Driver.
-		 * Because we register NIC feature with NETIF_F_IP_CSUM for
-		 * MT5912B MAC, so we'll process IP packet only.
-		 */
-		if (skb->protocol != htons(ETH_P_IP)) {
-
-		} else
-#endif
+		if (skb->protocol == htons(ETH_P_IP))
 			ucFlag |= (TX_CS_IP_GEN | TX_CS_TCP_UDP_GEN);
+		else if (skb->protocol == htons(ETH_P_IPV6))
+			ucFlag |= TX_CS_TCP_UDP_GEN;
 	}
 
 	*pucFlag = ucFlag;
@@ -3723,6 +3716,14 @@ int main_thread(void *data)
 
 	DBGLOG(INIT, INFO, "%s:%u starts running...\n",
 	       KAL_GET_CURRENT_THREAD_NAME(), KAL_GET_CURRENT_THREAD_ID());
+
+	/* Native SMP CPU Affinity: Keep TX/main processing off CPU0 */
+	if (num_online_cpus() > 1) {
+		struct cpumask mask;
+		cpumask_copy(&mask, cpu_online_mask);
+		cpumask_clear_cpu(0, &mask);
+		set_cpus_allowed_ptr(current, &mask);
+	}
 
 	while (TRUE) {
 

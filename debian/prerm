@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-VERSION="1.0.13"
+VERSION="1.0.14"
 
 echo "Removing mt7663 ($VERSION) from DKMS..."
 modprobe -r wlan_mt7663_sdio 2>/dev/null || true
@@ -9,6 +9,7 @@ dkms remove -m mt7663 -v $VERSION --all 2>/dev/null || true
 rm -f /etc/modules-load.d/wlan_mt7663_sdio.conf
 
 if [ -d /run/systemd/system ]; then
+    systemctl disable --now mt7663-network-tune.service 2>/dev/null || true
     systemctl disable mt7663-shutdown.service 2>/dev/null || true
     systemctl daemon-reload 2>/dev/null || true
 fi

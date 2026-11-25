@@ -1,0 +1,13 @@
+[Unit]
+Description=MediaTek MT7663 Wi-Fi TCPMSS Clamping (IPv4 & IPv6)
+After=network.target network-online.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/mt7663-network-tune.sh start
+ExecStop=/usr/sbin/mt7663-network-tune.sh stop
+
+[Install]
+WantedBy=multi-user.target
