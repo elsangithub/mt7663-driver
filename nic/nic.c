@@ -529,14 +529,6 @@ uint32_t nicProcessIST(IN struct ADAPTER *prAdapter)
 		}
 
 		nicProcessIST_impl(prAdapter, u4IntStatus);
-
-		/* Have to TX now. Skip RX polling ASAP */
-		if (test_bit(GLUE_FLAG_HIF_TX_CMD_BIT,
-				&prAdapter->prGlueInfo->ulFlag)
-			|| test_bit(GLUE_FLAG_HIF_TX_BIT,
-				&prAdapter->prGlueInfo->ulFlag)) {
-			i *= 2;
-		}
 	}
 
 	return u4Status;

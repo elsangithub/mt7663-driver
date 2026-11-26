@@ -95,11 +95,12 @@
 
 #define RX_PROCESS_TIMEOUT           1000
 
+#define SDIO_RX_SINGLE_FRAME_LEN_NUM         1
 #if defined(_HIF_SDIO) && defined(WINDOWS_DDK)
 /*! On XP, maximum Tx+Rx Statue <= 64-4(HISR)*/
-#define SDIO_MAXIMUM_RX_LEN_NUM              0	/*!< 0~15 (0: un-limited) */
+#define SDIO_MAXIMUM_RX_LEN_NUM              SDIO_RX_SINGLE_FRAME_LEN_NUM	/*!< 0~15 (0: un-limited) */
 #else
-#define SDIO_MAXIMUM_RX_LEN_NUM              0	/*!< 0~15 (0: un-limited) */
+#define SDIO_MAXIMUM_RX_LEN_NUM              SDIO_RX_SINGLE_FRAME_LEN_NUM	/*!< 0~15 (0: un-limited) */
 #endif
 
 /* RXM Definitions */

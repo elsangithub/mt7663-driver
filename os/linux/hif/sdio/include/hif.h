@@ -106,7 +106,9 @@
 
 #define HIF_TX_INIT_CMD_PORT            TX_RING_FWDL_IDX_3
 
-#define HIF_IST_LOOP_COUNT              128
+/* 128 triggers firmware assert wsys_i #581 under sustained traffic without TX boost */
+#define HIF_IST_LOOP_COUNT              96
+#define HIF_SDIO_MAX_REQ_SIZE           1536
 #define HIF_IST_TX_THRESHOLD            32 /* Min msdu count to trigger Tx during INT polling state */
 
 #define HIF_TX_MAX_AGG_LENGTH           (511 * 512) /* 511 blocks x 512 */
@@ -150,9 +152,8 @@
 #define HIF_RX_COALESCING_TOLERANCE_SIZE    896
 
 #if CFG_SDIO_RX_AGG
-#define HIF_RX_COALESCING_BUFFER_SIZE \
-((HIF_RX_MAX_AGG_NUM  + 1) * \
-(CFG_RX_MAX_PKT_SIZE + HIF_RX_COALESCING_TOLERANCE_SIZE))
+/* N=1: max single-frame window 2356B, max roundup(512) read 2560B (untested on device) */
+#define HIF_RX_COALESCING_BUFFER_SIZE       4096
 #else
 #define HIF_RX_COALESCING_BUFFER_SIZE \
 (CFG_RX_MAX_PKT_SIZE + HIF_RX_COALESCING_TOLERANCE_SIZE)

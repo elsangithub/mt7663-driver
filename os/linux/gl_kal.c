@@ -737,6 +737,9 @@ void kalUpdateRxCSUMOffloadParam(IN void *pvPacket,
 
 	ASSERT(pvPacket);
 
+#if CFG_RX_FORCE_HOST_CSUM
+	skb->ip_summed = CHECKSUM_NONE;
+#else
 	if ((aeCSUM[CSUM_TYPE_IPV4] == CSUM_RES_SUCCESS
 	     || aeCSUM[CSUM_TYPE_IPV6] == CSUM_RES_SUCCESS)
 	    && ((aeCSUM[CSUM_TYPE_TCP] == CSUM_RES_SUCCESS)
@@ -757,6 +760,7 @@ void kalUpdateRxCSUMOffloadParam(IN void *pvPacket,
 
 #endif
 	}
+#endif
 
 }				/* kalUpdateRxCSUMOffloadParam */
 #endif /* CFG_TCP_IP_CHKSUM_OFFLOAD */

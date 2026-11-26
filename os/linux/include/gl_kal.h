@@ -936,12 +936,19 @@ do { \
 }
 #endif
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+#define KAL_TIME_INTERVAL_DECLARATION()     u64 __rTs, __rTe
+#define KAL_REC_TIME_START()                (__rTs = ktime_get_ns())
+#define KAL_REC_TIME_END()                  (__rTe = ktime_get_ns())
+#define KAL_GET_TIME_INTERVAL()             ((uint32_t)div_u64((__rTe - __rTs), 1000))
+#else
 #define KAL_TIME_INTERVAL_DECLARATION()     struct timeval __rTs, __rTe
 #define KAL_REC_TIME_START()                do_gettimeofday(&__rTs)
 #define KAL_REC_TIME_END()                  do_gettimeofday(&__rTe)
 #define KAL_GET_TIME_INTERVAL() \
 	((SEC_TO_USEC(__rTe.tv_sec) + __rTe.tv_usec) - \
 	(SEC_TO_USEC(__rTs.tv_sec) + __rTs.tv_usec))
+#endif
 #define KAL_ADD_TIME_INTERVAL(_Interval) \
 	{ \
 		(_Interval) += KAL_GET_TIME_INTERVAL(); \

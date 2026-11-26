@@ -348,6 +348,11 @@
 #define CFG_NATIVE_802_11                       0
 #endif
 
+/* Force host TCP/IP RX checksum verification (defense-in-depth for SDIO bus) */
+#ifndef CFG_RX_FORCE_HOST_CSUM
+#define CFG_RX_FORCE_HOST_CSUM                  1
+#endif
+
 /* 2 Flags for Driver Parameters */
 /*------------------------------------------------------------------------------
  * Flags for EHPI Interface in Colibri Platform

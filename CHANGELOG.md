@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Proactive MTU 1408 Black-Hole Mitigation & TCPMSS Clamping (`system/`)**:
   - Updated `99-mt7663-throughput.conf` with `net.ipv4.tcp_mtu_probing = 2` and `net.ipv4.tcp_slow_start_after_idle = 0`.
   - Bundled namespaced `mt7663-network-tune.sh` and `mt7663-network-tune.service` to apply `TCPMSS --clamp-mss-to-pmtu` across both `iptables` (IPv4) and `ip6tables` (IPv6).
+- **SDIO RX Single-Frame Window & CMD53 Boundary Alignment (`nic_rx.h`, `hif.h`, `hal_api.c`)**:
+  - Limited firmware RX reporting to 1 frame per read (`SDIO_RX_SINGLE_FRAME_LEN_NUM = 1`) via `HAL_CFG_MAX_HIF_RX_LEN_NUM`, preventing multi-packet batches from being split mid-packet across `meson-gx-mmc` `max_req_size = 1536` boundaries.
+  - Updated `halRxSDIOAggReceiveRFBs` to read `<= 512` byte exact, `513..1536` byte rounded up to SDIO block size, and `> 1536` byte in `HIF_SDIO_MAX_REQ_SIZE` (`1536`) chunks with buffer-space guard, rate-limited `[rx-chunked]` warning, and `[deagg-err]` diagnostics.
+  - Reduced `CFG_SDIO_RX_AGG` `HIF_RX_COALESCING_BUFFER_SIZE` to `4096` bytes for single-frame windows.
+- **Host RX Checksum Verification & IST Drain Loop (`config.h`, `gl_kal.c`, `nic.c`, `hif.h`)**:
+  - Added `CFG_RX_FORCE_HOST_CSUM` (`1` by default) to force `CHECKSUM_NONE` in `kalUpdateRxCSUMOffloadParam` so host TCP/IP verifies SDIO payloads end-to-end.
+  - Removed the `i *= 2` TX-pending IST loop acceleration in `nicProcessIST` and tuned default `HIF_IST_LOOP_COUNT` from `128` to `96` (avoiding firmware assert `wsys_i #581` seen at `128` under sustained traffic).
+- **Kernel 5.0+ Timing Macros (`gl_kal.h`)**:
+  - Updated `KAL_TIME_INTERVAL_*` for `LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)` to use `ktime_get_ns()` and `div_u64(..., 1000)` instead of `struct timeval`.
 
 ### Changed
 - **Low-Latency WebSocket Firmware Profile (`system/lib/firmware/wifi_mt7661.cfg`)**:

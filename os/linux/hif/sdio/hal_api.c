@@ -693,7 +693,7 @@ void halDevInit(IN struct ADAPTER *prAdapter)
 
 	HAL_MCR_WR(prAdapter, MCR_WHIER, WHIER_DEFAULT);
 
-	HAL_CFG_MAX_HIF_RX_LEN_NUM(prAdapter, HIF_RX_MAX_AGG_NUM);
+	HAL_CFG_MAX_HIF_RX_LEN_NUM(prAdapter, SDIO_MAXIMUM_RX_LEN_NUM);
 }
 
 void halTxCancelSendingCmd(IN struct ADAPTER *prAdapter, IN struct CMD_INFO *prCmdInfo)
@@ -1394,6 +1394,8 @@ void halRxSDIOEnhanceReceiveRFBs(IN struct ADAPTER *prAdapter)
 
 #endif /* CFG_SDIO_INTR_ENHANCE */
 
+static uint32_t g_u4RxChunkedCnt;
+
 #if CFG_SDIO_RX_AGG
 /*----------------------------------------------------------------------------*/
 /*!
@@ -1528,8 +1530,39 @@ void halRxSDIOAggReceiveRFBs(IN struct ADAPTER *prAdapter)
 		prRxBuf->u4IntLogIdx = prHifInfo->u4IntLogIdx;
 
 		SDIO_REC_TIME_START();
-		HAL_READ_RX_PORT(prAdapter, rxNum, u4RxAggLength,
-			prRxBuf->pvRxCoalescingBuf, HIF_RX_COALESCING_BUFFER_SIZE);
+		{
+			uint32_t u4BlkSz = prHifInfo->func ? prHifInfo->func->cur_blksize : 512;
+			uint8_t *pucDst = prRxBuf->pvRxCoalescingBuf;
+			uint32_t u4Rem = u4RxAggLength;
+
+			if (u4RxAggLength > HIF_SDIO_MAX_REQ_SIZE) {
+				g_u4RxChunkedCnt++;
+				printk_ratelimited(KERN_WARNING "[rx-chunked] cnt=%u len=%u\n",
+					g_u4RxChunkedCnt, u4RxAggLength);
+			}
+
+			while (u4Rem > 0) {
+				uint32_t u4Avail = HIF_RX_COALESCING_BUFFER_SIZE -
+					(uint32_t)(pucDst - (uint8_t *)prRxBuf->pvRxCoalescingBuf);
+				uint32_t u4Step;
+
+				if (u4Avail == 0)
+					break;
+
+				if (u4Rem > HIF_SDIO_MAX_REQ_SIZE) {
+					u4Step = HIF_SDIO_MAX_REQ_SIZE;
+				} else if (u4BlkSz > 0 && u4Rem > u4BlkSz) {
+					u4Step = roundup(u4Rem, u4BlkSz);
+				} else {
+					u4Step = u4Rem;
+				}
+				if (u4Step > u4Avail)
+					u4Step = u4Avail;
+				HAL_READ_RX_PORT(prAdapter, rxNum, u4Step, pucDst, u4Avail);
+				pucDst += u4Step;
+				u4Rem -= (u4Rem > u4Step) ? u4Step : u4Rem;
+			}
+		}
 		SDIO_REC_TIME_END();
 		SDIO_ADD_TIME_INTERVAL(prHifInfo->rStatCounter.u4PortReadTime);
 
@@ -1574,7 +1607,7 @@ void halProcessRxInterrupt(IN struct ADAPTER *prAdapter)
 
 #if CFG_SDIO_INTR_ENHANCE
 #if CFG_SDIO_RX_AGG
-	halRxSDIOEnhanceReceiveRFBs(prAdapter);
+	halRxSDIOAggReceiveRFBs(prAdapter);
 #else
 	halRxSDIOEnhanceReceiveRFBs(prAdapter);
 #endif
@@ -2442,9 +2475,12 @@ void halDeAggRxPktProc(struct ADAPTER *prAdapter,
 
 	if (fgDeAggErr) {
 		{
-			uint32_t *d = (uint32_t *)prRxBuf->pvRxCoalescingBuf;
-			printk_ratelimited(KERN_ERR "[deagg-err] cnt=%u tot=%u\n[hex] %*ph\n",
-				prRxBuf->u4PktCount, prRxBuf->u4PktTotalLength, 64, prRxBuf->pvRxCoalescingBuf);
+			uint16_t err_len = HAL_RX_STATUS_GET_RX_BYTE_CNT((struct HW_MAC_RX_DESC *)pucSrcAddr);
+			unsigned long err_off = (unsigned long)(pucSrcAddr - (uint8_t *)prRxBuf->pvRxCoalescingBuf);
+
+			printk_ratelimited(KERN_ERR "[deagg-err] i=%u/%u tot=%u off=%lu err_len=%u\n[hex@off] %*ph\n",
+				i, prRxBuf->u4PktCount, prRxBuf->u4PktTotalLength,
+				err_off, err_len, 32, pucSrcAddr);
 		}
 		/* Rx de-aggregation error */
 		/* Dump current Rx buffer */
