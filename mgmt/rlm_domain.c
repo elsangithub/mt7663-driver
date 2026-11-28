@@ -3250,7 +3250,7 @@ error:
 
 void rlmDomainSendPwrLimitCmd_V2(struct ADAPTER *prAdapter)
 {
-#if (CFG_SUPPORT_SINGLE_SKU == 1)
+#if (CFG_SUPPORT_SINGLE_SKU == 1) && (CFG_SUPPORT_SINGLE_SKU_LOCAL_DB == 1)
 	uint8_t ucVersion = 0;
 	struct TX_PWR_LIMIT_DATA *pTxPwrLimitData = NULL;
 
