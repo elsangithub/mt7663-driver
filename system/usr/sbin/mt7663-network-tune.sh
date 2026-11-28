@@ -47,10 +47,9 @@ apply_tcpmss_rules() {
 case "$1" in
     start)
         for iface in $(get_wifi_interfaces); do
-            if [ -d "/sys/class/net/$iface" ]; then
-                apply_tcpmss_rules iptables add "$iface"
-                apply_tcpmss_rules ip6tables add "$iface"
-            fi
+            # iptables tidak butuh interface sudah ada; hindari race saat boot
+            apply_tcpmss_rules iptables add "$iface"
+            apply_tcpmss_rules ip6tables add "$iface"
         done
         ;;
     stop)

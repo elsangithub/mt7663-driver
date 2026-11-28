@@ -139,9 +139,6 @@
 #define del_timer(t) timer_delete(t)
 #endif
 #endif
-#ifndef FB_EVENT_BLANK
-#define FB_EVENT_BLANK 0x01
-#endif
 #include <linux/jiffies.h>	/* jiffies */
 #include <linux/delay.h>	/* udelay and mdelay macro */
 

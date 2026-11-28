@@ -1536,9 +1536,8 @@ void halRxSDIOAggReceiveRFBs(IN struct ADAPTER *prAdapter)
 			uint32_t u4Rem = u4RxAggLength;
 
 			if (u4RxAggLength > HIF_SDIO_MAX_REQ_SIZE) {
+				/* Frame penuh >1536B selalu di-chunk; ini normal, hitung saja. */
 				g_u4RxChunkedCnt++;
-				printk_ratelimited(KERN_WARNING "[rx-chunked] cnt=%u len=%u\n",
-					g_u4RxChunkedCnt, u4RxAggLength);
 			}
 
 			while (u4Rem > 0) {

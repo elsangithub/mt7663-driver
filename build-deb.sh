@@ -17,7 +17,7 @@ mkdir -p ${BUILD_DIR}/DEBIAN
 
 # 1. Copy pure driver source code directly
 cp -a chips common include mgmt nic os prealloc Makefile Kconfig dkms.conf CHANGELOG.md README.md LICENSE ${SRC_DIR}/
-sed -i "s/PACKAGE_VERSION=".*"/PACKAGE_VERSION="${VERSION}"/" ${SRC_DIR}/dkms.conf
+sed -i "s/^\(PACKAGE_VERSION=\).*/\1\"${VERSION}\"/" ${SRC_DIR}/dkms.conf
 find ${SRC_DIR} -type f \( -name "*.o" -o -name "*.o.d" -o -name "*.cmd" -o -name "*.ko" -o -name "*.mod*" \) -delete
 
 # 2. Copy system integration files (firmware, udev, sysctl, blacklist)
@@ -38,11 +38,11 @@ chmod 644 ${BUILD_DIR}/usr/share/doc/${PACKAGE}/copyright
 cp -a debian/* ${BUILD_DIR}/DEBIAN/
 rm -f ${BUILD_DIR}/DEBIAN/copyright
 sed -i "s/^Version:.*/Version: ${VERSION}/" ${BUILD_DIR}/DEBIAN/control
-sed -i "s/VERSION=".*"/VERSION="${VERSION}"/" ${BUILD_DIR}/DEBIAN/postinst ${BUILD_DIR}/DEBIAN/prerm
+sed -i "s/^\(VERSION=\).*/\1\"${VERSION}\"/" ${BUILD_DIR}/DEBIAN/postinst ${BUILD_DIR}/DEBIAN/prerm
 chmod 755 ${BUILD_DIR}/DEBIAN
-chmod 755 ${BUILD_DIR}/DEBIAN/preinst ${BUILD_DIR}/DEBIAN/postinst ${BUILD_DIR}/DEBIAN/prerm
+chmod 755 ${BUILD_DIR}/DEBIAN/preinst ${BUILD_DIR}/DEBIAN/postinst ${BUILD_DIR}/DEBIAN/prerm ${BUILD_DIR}/DEBIAN/postrm
 
-dpkg-deb --build ${BUILD_DIR} ${TARGET_DEB}
+dpkg-deb --root-owner-group --build ${BUILD_DIR} ${TARGET_DEB}
 rm -rf ${BUILD_DIR}
 
 echo "Package created successfully: ${TARGET_DEB}"

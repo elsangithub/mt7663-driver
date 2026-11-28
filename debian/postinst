@@ -38,7 +38,6 @@ dkms build -m mt7663 -v $VERSION
 dkms install -m mt7663 -v $VERSION
 
 echo "Configuring automatic kernel module loading..."
-echo wlan_mt7663_sdio > /etc/modules-load.d/wlan_mt7663_sdio.conf
 depmod -a
 modprobe wlan_mt7663_sdio 2>/dev/null || true
 
@@ -56,7 +55,7 @@ if [ -d /run/systemd/system ]; then
     systemctl start mt7663-network-tune.service 2>/dev/null || true
 fi
 ip link set wlan0 up 2>/dev/null || true
-systemctl restart wpa_supplicant 2>/dev/null || true
-systemctl restart NetworkManager 2>/dev/null || true
+# Tidak me-restart NetworkManager/wpa_supplicant: bisa memutus SSH-over-Wi-Fi saat upgrade.
+# Interface akan dikenali otomatis lewat udev setelah modprobe.
 
 echo "mt7663 driver installed successfully! Interface wlan0 is ready."

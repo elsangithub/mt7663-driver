@@ -12,3 +12,5 @@ EXPERIMENTAL_LOG.md
 PR.md
 mtk-network-tune.sh
 temuan.md
+.*.o.d
+*.o.d

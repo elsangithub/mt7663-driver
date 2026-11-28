@@ -2485,7 +2485,7 @@ int32_t procInitFs(void)
 		      KGIDT_INIT(PROC_GID_WIFI));
 
 	prEntry =
-	    proc_create(PROC_DBG_LEVEL_NAME, 0664, gprProcRoot, &dbglevel_ops);
+	    proc_create(PROC_DBG_LEVEL_NAME, 0640, gprProcRoot, &dbglevel_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
 			"Unable to create /proc entry dbgLevel\n\r");
@@ -2495,7 +2495,7 @@ int32_t procInitFs(void)
 		      KGIDT_INIT(PROC_GID_WIFI));
 
 	prEntry =
-	    proc_create(PROC_AUTO_PERF_CFG, 0664, gprProcRoot, &auto_perf_ops);
+	    proc_create(PROC_AUTO_PERF_CFG, 0640, gprProcRoot, &auto_perf_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry %s/n",
 		       PROC_AUTO_PERF_CFG);
@@ -2574,14 +2574,14 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 	DBGLOG(INIT, INFO, "[%s]\n", __func__);
 	g_prGlueInfo_proc = prGlueInfo;
 
-	prEntry = proc_create(PROC_MCR_ACCESS, 0664, gprProcRoot, &mcr_ops);
+	prEntry = proc_create(PROC_MCR_ACCESS, 0640, gprProcRoot, &mcr_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry mcr\n\r");
 		return -1;
 	}
 
 	prEntry =
-	    proc_create(PROC_PKT_DELAY_DBG, 0664, gprProcRoot,
+	    proc_create(PROC_PKT_DELAY_DBG, 0640, gprProcRoot,
 			&proc_pkt_delay_dbg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
@@ -2593,7 +2593,7 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 
 #if CFG_SUPPORT_SET_CAM_BY_PROC
 	prEntry =
-	    proc_create(PROC_SET_CAM, 0664, gprProcRoot, &proc_set_cam_ops);
+	    proc_create(PROC_SET_CAM, 0640, gprProcRoot, &proc_set_cam_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry SetCAM\n\r");
 		return -1;
@@ -2602,14 +2602,14 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 		      KGIDT_INIT(PROC_GID_WIFI));
 #endif
 #if CFG_SUPPORT_DEBUG_FS
-	prEntry = proc_create(PROC_ROAM_PARAM, 0664, gprProcRoot, &roam_ops);
+	prEntry = proc_create(PROC_ROAM_PARAM, 0640, gprProcRoot, &roam_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
 		       "Unable to create /proc entry roam_param\n\r");
 		return -1;
 	}
 #endif
-	prEntry = proc_create(PROC_COUNTRY, 0664, gprProcRoot, &country_ops);
+	prEntry = proc_create(PROC_COUNTRY, 0640, gprProcRoot, &country_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry country\n\r");
 		return -1;
@@ -2618,14 +2618,14 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 #if	CFG_SUPPORT_EASY_DEBUG
 
 	prEntry =
-		proc_create(PROC_DRIVER_CMD, 0664, gprProcRoot, &drivercmd_ops);
+		proc_create(PROC_DRIVER_CMD, 0640, gprProcRoot, &drivercmd_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
 			"Unable to create /proc entry for driver command\n\r");
 		return -1;
 	}
 
-	prEntry = proc_create(PROC_CFG, 0664, gprProcRoot, &cfg_ops);
+	prEntry = proc_create(PROC_CFG, 0640, gprProcRoot, &cfg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
 			"Unable to create /proc entry for driver cfg\n\r");
@@ -2633,13 +2633,13 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 	}
 
 	prEntry =
-		proc_create(PROC_EFUSE_DUMP, 0664, gprProcRoot, &efusedump_ops);
+		proc_create(PROC_EFUSE_DUMP, 0640, gprProcRoot, &efusedump_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry efuse\n\r");
 		return -1;
 	}
 #endif
-	prEntry = proc_create(PROC_GET_TXPWR_TBL, 0664, gprProcRoot,
+	prEntry = proc_create(PROC_GET_TXPWR_TBL, 0640, gprProcRoot,
 			      &get_txpwr_tbl_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
@@ -2647,7 +2647,7 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 		return -1;
 	}
 #ifdef CFG_GET_TEMPURATURE
-	prEntry = proc_create(PROC_GET_TEMPETATURE, 0664, gprProcRoot,
+	prEntry = proc_create(PROC_GET_TEMPETATURE, 0640, gprProcRoot,
 			      &get_temperature_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry efuse\n\r");
@@ -2656,7 +2656,7 @@ int32_t procCreateFsEntry(struct GLUE_INFO *prGlueInfo)
 #endif
 
 #if CFG_DISCONN_DEBUG_FEATURE
-	prEntry = proc_create(PROC_DISCONN_INFO, 0664, gprProcRoot,
+	prEntry = proc_create(PROC_DISCONN_INFO, 0640, gprProcRoot,
 			&disconn_info_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR,
@@ -3029,7 +3029,7 @@ int32_t cfgCreateProcEntry(struct GLUE_INFO *prGlueInfo)
 	prGlueInfo->pProcRoot = gprProcRoot;
 	gprGlueInfo = prGlueInfo;
 
-	prEntry = proc_create(PROC_CFG_NAME, 0664, gprProcRoot, &fwcfg_ops);
+	prEntry = proc_create(PROC_CFG_NAME, 0640, gprProcRoot, &fwcfg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry cfg\n\r");
 		return -1;

@@ -1738,6 +1738,12 @@ u_int8_t kalDevWriteData(IN struct GLUE_INFO *prGlueInfo, IN struct MSDU_INFO *p
 		prTxCtrl->u4WrIdx = 0;
 	}
 
+	if (unlikely(ALIGN_4(u4Length) + HIF_TX_TERMINATOR_LEN > u4Lim)) {
+		DBGLOG(HAL, ERROR, "TX frame %u exceeds coalescing limit %u, drop\n",
+		       u4Length, u4Lim);
+		return FALSE;
+	}
+
 	SDIO_REC_TIME_START();
 	memcpy(pucOutputBuf + prTxCtrl->u4WrIdx, pucBuf, u4Length);
 	SDIO_REC_TIME_END();

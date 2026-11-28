@@ -21,4 +21,13 @@ if [ ! -d "/lib/modules/$(uname -r)/build" ] && [ ! -d "/usr/src/linux-headers-$
     echo "======================================================================="
 fi
 
+if [ ! -L /lib ]; then
+    echo "======================================================================="
+    echo "  [PERINGATAN] Sistem ini belum memakai UsrMerge (/lib bukan symlink)."
+    echo "  Paket memasang firmware di /usr/lib/firmware, sedangkan kernel"
+    echo "  umumnya mencari di /lib/firmware. Jika driver gagal memuat firmware,"
+    echo "  salin atau buat symlink manual dari /usr/lib/firmware/* ke /lib/firmware/."
+    echo "======================================================================="
+fi
+
 exit 0
