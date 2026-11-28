@@ -107,7 +107,7 @@
 #define HIF_TX_INIT_CMD_PORT            TX_RING_FWDL_IDX_3
 
 /* 128 triggers firmware assert wsys_i #581 under sustained traffic without TX boost */
-#define HIF_IST_LOOP_COUNT              96
+#define HIF_IST_LOOP_COUNT              128
 #define HIF_SDIO_MAX_REQ_SIZE           1536
 #define HIF_IST_TX_THRESHOLD            32 /* Min msdu count to trigger Tx during INT polling state */
 
