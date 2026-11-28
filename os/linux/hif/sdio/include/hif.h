@@ -153,7 +153,7 @@
 
 #if CFG_SDIO_RX_AGG
 /* N=1: max single-frame window 2356B, max roundup(512) read 2560B (untested on device) */
-#define HIF_RX_COALESCING_BUFFER_SIZE       4096
+#define HIF_RX_COALESCING_BUFFER_SIZE       16384
 #else
 #define HIF_RX_COALESCING_BUFFER_SIZE \
 (CFG_RX_MAX_PKT_SIZE + HIF_RX_COALESCING_TOLERANCE_SIZE)
