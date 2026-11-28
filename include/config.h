@@ -350,7 +350,7 @@
 
 /* Force host TCP/IP RX checksum verification (defense-in-depth for SDIO bus) */
 #ifndef CFG_RX_FORCE_HOST_CSUM
-#define CFG_RX_FORCE_HOST_CSUM                  1
+#define CFG_RX_FORCE_HOST_CSUM                  0
 #endif
 
 /* 2 Flags for Driver Parameters */

@@ -3693,6 +3693,16 @@ static int32_t wlanProbe(void *pvData, void *pvDriverData)
 			       prGlueInfo->prAdapter->rWifiVar
 			       .ucThreadScheduling);
 		}
+#else
+		if (prGlueInfo->prAdapter->rWifiVar.ucThreadPriority > 0 &&
+		    (prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_FIFO ||
+		     prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_RR)) {
+			sched_set_fifo_low(prGlueInfo->main_thread);
+#if CFG_SUPPORT_MULTITHREAD
+			sched_set_fifo_low(prGlueInfo->hif_thread);
+			sched_set_fifo_low(prGlueInfo->rx_thread);
+#endif
+		}
 #endif
 
 		g_u4HaltFlag = 0;
