@@ -117,7 +117,7 @@
 /*!< Setting the maximum RX aggregation number 0: no limited (16) */
 
 #define HIF_TX_BUFF_COUNT_TC0           8
-#define HIF_TX_BUFF_COUNT_TC1           167
+#define HIF_TX_BUFF_COUNT_TC1           64
 #define HIF_TX_BUFF_COUNT_TC2           8
 #define HIF_TX_BUFF_COUNT_TC3           8
 #define HIF_TX_BUFF_COUNT_TC4           7
