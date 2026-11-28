@@ -1721,7 +1721,7 @@ u_int8_t kalDevWriteData(IN struct GLUE_INFO *prGlueInfo, IN struct MSDU_INFO *p
 	}
 #endif
 
-	if (prTxCtrl->u4WrIdx + ALIGN_4(u4Length) > u4Lim) {
+	if (prTxCtrl->u4WrIdx + ALIGN_4(u4Length) + HIF_TX_TERMINATOR_LEN > u4Lim) {
 		if ((prAdapter->u4CoalescingBufCachedSize - ALIGN_4(prTxCtrl->u4WrIdx)) >= HIF_TX_TERMINATOR_LEN) {
 			/* fill with single dword of zero as TX-aggregation termination */
 			*(uint32_t *) (&((pucOutputBuf)[ALIGN_4(prTxCtrl->u4WrIdx)])) = 0;
