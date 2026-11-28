@@ -3,8 +3,26 @@ set -e
 
 PACKAGE=mt7663-dkms
 DEFAULT_VERSION=$(grep -E "^[[:space:]]*PACKAGE_VERSION=" dkms.conf 2>/dev/null | cut -d'"' -f2)
-VERSION=${1:-${DEFAULT_VERSION:-1.0.14}}
-TARGET_DEB="${PACKAGE}_${VERSION}_all.deb"
+BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "detached")
+BRANCH_SAFE=$(echo "${BRANCH}" | tr '/_' '--' | tr -cd 'a-zA-Z0-9.-')
+
+if [ -n "$1" ]; then
+    VERSION="$1"
+elif [ "${BRANCH}" = "main" ] || [ "${BRANCH}" = "HEAD" ]; then
+    VERSION="${DEFAULT_VERSION:-1.0.14}"
+else
+    VERSION="${DEFAULT_VERSION:-1.0.14}-${BRANCH_SAFE}"
+fi
+
+if [ "${BRANCH}" != "main" ] && [ "${BRANCH}" != "HEAD" ] && [ "${VERSION}" = "${DEFAULT_VERSION}" ]; then
+    echo "[ERROR] Refusing to build bare release version '${VERSION}' on non-main branch '${BRANCH}'!" >&2
+    echo "        Pass a prerelease version (e.g. ./build-deb.sh ${DEFAULT_VERSION}-beta.1) or omit \$1." >&2
+    exit 1
+fi
+
+OUT_DIR="build/${BRANCH}"
+mkdir -p "${OUT_DIR}"
+TARGET_DEB="${OUT_DIR}/${PACKAGE}_${VERSION}_all.deb"
 
 BUILD_DIR=/tmp/${PACKAGE}_build
 SRC_DIR=${BUILD_DIR}/usr/src/mt7663-${VERSION}

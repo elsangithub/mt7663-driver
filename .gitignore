@@ -14,3 +14,4 @@ mtk-network-tune.sh
 temuan.md
 .*.o.d
 *.o.d
+build/
