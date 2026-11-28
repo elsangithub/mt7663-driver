@@ -1690,6 +1690,19 @@ u_int8_t kalDevKickData(IN struct GLUE_INFO *prGlueInfo)
 * \retval FALSE         operation fail
 */
 /*----------------------------------------------------------------------------*/
+/* Zero-pad TX coalescing tail so block-aligned sdio_writesb never sends stale bytes after terminator. */
+static inline void kalSdioZeroPadTxTail(IN struct ADAPTER *prAdapter,
+					IN uint8_t *pucOutputBuf,
+					IN uint32_t u4WrIdx)
+{
+	uint32_t u4AlignedIdx = ALIGN_4(u4WrIdx);
+
+	if (prAdapter->u4CoalescingBufCachedSize > u4AlignedIdx) {
+		memset(pucOutputBuf + u4AlignedIdx, 0,
+		       prAdapter->u4CoalescingBufCachedSize - u4AlignedIdx);
+	}
+}
+
 u_int8_t kalDevWriteData(IN struct GLUE_INFO *prGlueInfo, IN struct MSDU_INFO *prMsduInfo)
 {
 	struct ADAPTER *prAdapter = prGlueInfo->prAdapter;
@@ -1722,10 +1735,7 @@ u_int8_t kalDevWriteData(IN struct GLUE_INFO *prGlueInfo, IN struct MSDU_INFO *p
 #endif
 
 	if (prTxCtrl->u4WrIdx + ALIGN_4(u4Length) + HIF_TX_TERMINATOR_LEN > u4Lim) {
-		if ((prAdapter->u4CoalescingBufCachedSize - ALIGN_4(prTxCtrl->u4WrIdx)) >= HIF_TX_TERMINATOR_LEN) {
-			/* fill with single dword of zero as TX-aggregation termination */
-			*(uint32_t *) (&((pucOutputBuf)[ALIGN_4(prTxCtrl->u4WrIdx)])) = 0;
-		}
+		kalSdioZeroPadTxTail(prAdapter, pucOutputBuf, prTxCtrl->u4WrIdx);
 
 		if (HAL_TEST_FLAG(prAdapter, ADAPTER_FLAG_HW_ERR) == FALSE && prTxCtrl->u4WrIdx > 0) {
 			if (kalDevPortWrite(prGlueInfo, MCR_WTDR1, prTxCtrl->u4WrIdx,
@@ -1795,10 +1805,7 @@ u_int8_t kalDevKickData(IN struct GLUE_INFO *prGlueInfo)
 	if (prTxCtrl->u4WrIdx == 0)
 		return FALSE;
 
-	if ((prAdapter->u4CoalescingBufCachedSize - ALIGN_4(prTxCtrl->u4WrIdx)) >= HIF_TX_TERMINATOR_LEN) {
-		/* fill with single dword of zero as TX-aggregation termination */
-		*(uint32_t *) (&((pucOutputBuf)[ALIGN_4(prTxCtrl->u4WrIdx)])) = 0;
-	}
+	kalSdioZeroPadTxTail(prAdapter, pucOutputBuf, prTxCtrl->u4WrIdx);
 
 	if (HAL_TEST_FLAG(prAdapter, ADAPTER_FLAG_HW_ERR) == FALSE) {
 		if (kalDevPortWrite(prGlueInfo, MCR_WTDR1, prTxCtrl->u4WrIdx,
