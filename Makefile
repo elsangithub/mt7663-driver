@@ -128,6 +128,7 @@ WLAN_CHIP_ID=$(word 1, $(MTK_COMBO_CHIP))
 endif
 
 ccflags-y += -DCFG_SUPPORT_DEBUG_FS=0
+ccflags-y += -DCFG_SUPPORT_SINGLE_SKU_LOCAL_DB=0
 # WLAN_INCLUDE_PROC didefinisikan tanpa guard di include/config.h; procfs selalu aktif.
 ccflags-y += -DCFG_SUPPORT_AGPS_ASSIST=1
 ccflags-y += -DCFG_SUPPORT_TSF_USING_BOOTTIME=1
