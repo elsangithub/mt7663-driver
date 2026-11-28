@@ -1757,15 +1757,15 @@ u_int8_t kalDevWriteData(IN struct GLUE_INFO *prGlueInfo, IN struct MSDU_INFO *p
 		prTxCtrl->u4WrIdx += u4PaddingLength;
 	}
 
+	/* Update pending Tx done count before freeing MSDU */
+	halUpdateTxDonePendingCount(prAdapter, TRUE, ucTC,
+					prMsduInfo->u2FrameLength);
+
 	SDIO_REC_TIME_START();
 	if (!prMsduInfo->pfTxDoneHandler)
 		kalFreeTxMsdu(prAdapter, prMsduInfo);
 	SDIO_REC_TIME_END();
 	SDIO_ADD_TIME_INTERVAL(prHifInfo->rStatCounter.u4TxDataFreeTime);
-
-	/* Update pending Tx done count */
-	halUpdateTxDonePendingCount(prAdapter, TRUE, ucTC,
-					prMsduInfo->u2FrameLength);
 
 	prHifInfo->rStatCounter.u4DataPktWriteCnt++;
 
