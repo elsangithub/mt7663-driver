@@ -9,9 +9,9 @@ BRANCH_SAFE=$(echo "${BRANCH}" | tr '/_' '--' | tr -cd 'a-zA-Z0-9.-')
 if [ -n "$1" ]; then
     VERSION="$1"
 elif [ "${BRANCH}" = "main" ] || [ "${BRANCH}" = "HEAD" ]; then
-    VERSION="${DEFAULT_VERSION:-1.0.14}"
+    VERSION="${DEFAULT_VERSION:-1.0.15}"
 else
-    VERSION="${DEFAULT_VERSION:-1.0.14}-${BRANCH_SAFE}"
+    VERSION="${DEFAULT_VERSION:-1.0.15}-${BRANCH_SAFE}"
 fi
 
 if [ "${BRANCH}" != "main" ] && [ "${BRANCH}" != "HEAD" ] && [ "${VERSION}" = "${DEFAULT_VERSION}" ]; then

@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.15] - 2026-12-03
+
+### Fixed
+- **PSE Page-Based TX Accounting & `WASR_TX1_OVER_FLOW` / `wsys_i #581` Root Fix (`os/linux/hif/sdio/hal_api.c`, `include/hif.h`, `nic/nic.c`)**:
+  - Restored `halTxGetPageCountPSE` in `halTxGetPageCount` (undoing the fixed `return 1` overcount) and set `HIF_TX_BUFF_COUNT_TC1 = 167` with `HIF_IST_LOOP_COUNT = 128`, eliminating PSE TX FIFO exhaustion and firmware `Assert at "wsys_i" #581` under sustained TX bursts.
+  - Un-silenced `WASR_TX1_OVER_FLOW` diagnostics in `nic/nic.c` and fixed `kalFreeTxMsdu` ordering after `halUpdateTxDonePendingCount` in `sdio.c`.
+- **SDIO TX Tail Zero-Padding & Flush Check (`os/linux/hif/sdio/sdio.c`)**:
+  - Added `kalSdioZeroPadTxTail()` and `+ HIF_TX_TERMINATOR_LEN` flush alignment in `kalDevWriteData`.
+- **Single-SKU Local DB Guard (`Makefile`, `mgmt/rlm_domain.c`, `system/lib/firmware/wifi_mt7661.cfg`)**:
+  - Disabled `CFG_SUPPORT_SINGLE_SKU_LOCAL_DB=0`, removed unused `TxPwrLimit_MT76x3.dat`, guarded `rlmDomainSendPwrLimitCmd_V2`, and set `Country 00`.
+- **RX Coalescing Buffer & MPDU Limit (`os/linux/hif/sdio/include/hif.h`, `wifi_mt7661.cfg`)**:
+  - Raised `HIF_RX_COALESCING_BUFFER_SIZE` to `16384` bytes and set `RxMaxMpduLen 1`.
+- **Debian Packaging & Clean Purge (`debian/`)**:
+  - Added `debian/preinst` non-fatal `/lib` symlink check, `debian/postrm` for clean `dpkg -P` purge, removed tracked `.o.d` artifacts, and isolated per-branch `build-deb.sh` output under `build/<branch>/`.
+
+### Changed
+- **Hardware RX Checksum Offload & Kernel >= 5.9 RT Priority (`include/config.h`, `os/linux/gl_init.c`)**:
+  - Set `CFG_RX_FORCE_HOST_CSUM 0` to restore hardware RX checksum offload.
+  - Added `sched_set_fifo_low()` for `main_thread`, `hif_thread`, and `rx_thread` on Linux >= 5.9 (`FF 1`, below MMC IRQ `FF 50`).
+- **SDIO IRQ/RPS Isolation & Per-Queue XPS (`system/usr/lib/udev/mt7663-irq-tune.sh`)**:
+  - Pinned SDIO IRQ to `CPU2`, excluded `CPU2` from `rps_cpus` (`0xa` on 4-core), and enabled per-queue `xps_cpus` across `tx-0..3`.
+- **Sysctl Scope Cleanup (`system/etc/sysctl.d/99-mt7663-throughput.conf`)**:
+  - Removed OS-owned `net.core.rmem_max` and `net.core.wmem_max`, keeping the 6 driver-specific TCP/RFS/backlog settings.
+
 ## [1.0.14] - 2026-11-25
 
 ### Fixed
