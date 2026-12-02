@@ -39,7 +39,7 @@ jobs:
             TITLE_PREFIX=""
           fi
           gh release create "${GITHUB_REF_NAME}" \
-            build/*/mt7663-dkms_*_all.deb dtbfix/*.dtb \
+            mt7663-dkms_*_all.deb dtbfix/*.dtb \
             --title "${TITLE_PREFIX}${GITHUB_REF_NAME}" \
             --notes-file release_notes.md \
             ${PRERELEASE_FLAG}

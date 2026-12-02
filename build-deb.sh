@@ -20,9 +20,13 @@ if [ "${BRANCH}" != "main" ] && [ "${BRANCH}" != "HEAD" ] && [ "${VERSION}" = "$
     exit 1
 fi
 
-OUT_DIR="build/${BRANCH}"
-mkdir -p "${OUT_DIR}"
-TARGET_DEB="${OUT_DIR}/${PACKAGE}_${VERSION}_all.deb"
+if [ "${BRANCH}" = "main" ] || [ "${BRANCH}" = "HEAD" ]; then
+    TARGET_DEB="${PACKAGE}_${VERSION}_all.deb"
+else
+    OUT_DIR="build/${BRANCH}"
+    mkdir -p "${OUT_DIR}"
+    TARGET_DEB="${OUT_DIR}/${PACKAGE}_${VERSION}_all.deb"
+fi
 
 BUILD_DIR=/tmp/${PACKAGE}_build
 SRC_DIR=${BUILD_DIR}/usr/src/mt7663-${VERSION}
