@@ -3388,6 +3388,20 @@ void kalProcessTxReq(struct GLUE_INFO *prGlueInfo,
 }
 
 #if CFG_SUPPORT_MULTITHREAD
+/* Pin driver RT threads off CPU0 (and off CPU1 on >= 4-core SoCs). */
+static void kalSetDriverThreadAffinity(void)
+{
+	if (num_online_cpus() > 1) {
+		struct cpumask mask;
+
+		cpumask_copy(&mask, cpu_online_mask);
+		cpumask_clear_cpu(0, &mask);
+		if (num_online_cpus() >= 4)
+			cpumask_clear_cpu(1, &mask);
+		set_cpus_allowed_ptr(current, &mask);
+	}
+}
+
 /*----------------------------------------------------------------------------*/
 /*!
  * @brief
@@ -3420,13 +3434,8 @@ int hif_thread(void *data)
 
 	set_user_nice(current, prAdapter->rWifiVar.cThreadNice);
 
-	/* Native SMP CPU Affinity: Keep HIF processing off CPU0 */
-	if (num_online_cpus() > 1) {
-		struct cpumask mask;
-		cpumask_copy(&mask, cpu_online_mask);
-		cpumask_clear_cpu(0, &mask);
-		set_cpus_allowed_ptr(current, &mask);
-	}
+	/* Native SMP CPU Affinity: Keep HIF processing off CPU0 (and CPU1 on >=4 cores) */
+	kalSetDriverThreadAffinity();
 
 	while (TRUE) {
 
@@ -3581,13 +3590,8 @@ int rx_thread(void *data)
 
 	set_user_nice(current,
 		      prGlueInfo->prAdapter->rWifiVar.cThreadNice);
-	/* Native SMP CPU Affinity: Keep packet processing off CPU0 */
-	if (num_online_cpus() > 1) {
-		struct cpumask mask;
-		cpumask_copy(&mask, cpu_online_mask);
-		cpumask_clear_cpu(0, &mask);
-		set_cpus_allowed_ptr(current, &mask);
-	}
+	/* Native SMP CPU Affinity: Keep packet processing off CPU0 (and CPU1 on >=4 cores) */
+	kalSetDriverThreadAffinity();
 	prTempRxQue = &rTempRxQue;
 
 	while (TRUE) {
@@ -3721,13 +3725,8 @@ int main_thread(void *data)
 	DBGLOG(INIT, INFO, "%s:%u starts running...\n",
 	       KAL_GET_CURRENT_THREAD_NAME(), KAL_GET_CURRENT_THREAD_ID());
 
-	/* Native SMP CPU Affinity: Keep TX/main processing off CPU0 */
-	if (num_online_cpus() > 1) {
-		struct cpumask mask;
-		cpumask_copy(&mask, cpu_online_mask);
-		cpumask_clear_cpu(0, &mask);
-		set_cpus_allowed_ptr(current, &mask);
-	}
+	/* Native SMP CPU Affinity: Keep TX/main processing off CPU0 (and CPU1 on >=4 cores) */
+	kalSetDriverThreadAffinity();
 
 	while (TRUE) {
 

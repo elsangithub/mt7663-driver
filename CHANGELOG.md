@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.16] - 2026-12-03
+
+### Changed
+- **4-Core `CPU1` User-Space Isolation (`os/linux/gl_kal.c`, `system/usr/lib/udev/mt7663-irq-tune.sh`)**:
+  - Added shared `kalSetDriverThreadAffinity()` helper in `gl_kal.c` for `hif_thread`, `rx_thread`, and `main_thread` to clear `CPU0` and (when `num_online_cpus() >= 4`) `CPU1`, confining driver RT threads to `CPU2–3`.
+  - Updated `mt7663-irq-tune.sh` on `> 2`-core systems to keep SDIO IRQ on `CPU2`, route `NET_RX` RPS exclusively to the last core (`0x8` / `CPU3`) with `rps_flow_cnt = 0` (preventing RFS from pulling `NET_RX` softirqs back to `CPU1`), and steer `tx-0..3` `xps_cpus` to `CPU2–3`.
+
 ## [1.0.15] - 2026-12-03
 
 ### Fixed
