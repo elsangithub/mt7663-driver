@@ -5,6 +5,7 @@
 # Driver Wi-Fi MediaTek MT7663 / MT7661 SDIO untuk TV Box Amlogic (Armbian Ophub)
 
 [![Release](https://img.shields.io/github/v/release/elsangithub/mt7663-driver?color=blue&label=release)](https://github.com/elsangithub/mt7663-driver/releases)
+[![Downloads](https://img.shields.io/github/downloads/elsangithub/mt7663-driver/total.svg)](https://github.com/elsangithub/mt7663-driver/releases)
 [![Build & Release](https://github.com/elsangithub/mt7663-driver/actions/workflows/release.yml/badge.svg)](https://github.com/elsangithub/mt7663-driver/actions/workflows/release.yml)
 [![DKMS Ready](https://img.shields.io/badge/DKMS-Automated_Build-brightgreen.svg)](https://github.com/elsangithub/mt7663-driver)
 [![License: Dual BSD / GPL-2.0](https://img.shields.io/badge/License-Dual_BSD_%2F_GPL--2.0-blue.svg)](LICENSE)
