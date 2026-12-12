@@ -15,3 +15,4 @@ temuan.md
 .*.o.d
 *.o.d
 build/
+local-tools/
