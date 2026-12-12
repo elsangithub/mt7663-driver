@@ -2,6 +2,11 @@
 # Dynamic IRQ/RPS affinity for MT7663 SDIO Wi-Fi.
 IFACE="${INTERFACE:-$(ls /sys/class/net 2>/dev/null | grep -m1 '^wlan')}"
 [ -n "$IFACE" ] || exit 0
+DRV=$(readlink -f "/sys/class/net/$IFACE/device/driver" 2>/dev/null || true)
+case "$DRV" in
+    *mt7663*) ;;
+    *) exit 0 ;;
+esac
 DEV=$(readlink -f "/sys/class/net/$IFACE/device" 2>/dev/null)
 HOST=$(echo "$DEV" | tr '/' '\n' | grep -m1 -E '^[0-9a-f]+\.(mmc|sd)$')
 HOST=${HOST:-ffe03000}

@@ -2,16 +2,21 @@
 # MediaTek MT7663 SDIO Wi-Fi TCPMSS Clamping Utility (IPv4 & IPv6)
 # Prevents MTU Black Hole stalls when wlan0 operates at MTU 1408 behind 1500-MTU routers.
 
-get_wifi_interfaces() {
+get_mt7663_interfaces() {
     ifaces=""
     for dev in /sys/class/net/*; do
         [ -e "$dev" ] || continue
         iface=$(basename "$dev")
         if [ -d "$dev/wireless" ] || [ -d "$dev/phy80211" ]; then
-            ifaces="$ifaces $iface"
+            drv=$(readlink -f "$dev/device/driver" 2>/dev/null || true)
+            case "$drv" in
+                *mt7663*)
+                    ifaces="$ifaces $iface"
+                    ;;
+            esac
         fi
     done
-    if [ -z "$ifaces" ]; then
+    if [ -z "$ifaces" ] && [ -d "/sys/module/wlan_mt7663_sdio" ] && [ -d "/sys/class/net/wlan0" ]; then
         ifaces="wlan0"
     fi
     echo "$ifaces"
@@ -46,14 +51,14 @@ apply_tcpmss_rules() {
 
 case "$1" in
     start)
-        for iface in $(get_wifi_interfaces); do
+        for iface in $(get_mt7663_interfaces); do
             # iptables tidak butuh interface sudah ada; hindari race saat boot
             apply_tcpmss_rules iptables add "$iface"
             apply_tcpmss_rules ip6tables add "$iface"
         done
         ;;
     stop)
-        for iface in $(get_wifi_interfaces); do
+        for iface in $(get_mt7663_interfaces); do
             apply_tcpmss_rules iptables del "$iface"
             apply_tcpmss_rules ip6tables del "$iface"
         done
