@@ -41,43 +41,20 @@ echo "Configuring automatic kernel module loading..."
 depmod -a
 rm -f /etc/modules-load.d/wlan_mt7663_sdio.conf
 
-HAS_MT7663=0
-for d in /sys/bus/sdio/devices/*; do
-    [ -d "$d" ] || continue
-    V=$(cat "$d/vendor" 2>/dev/null || true)
-    DEV=$(cat "$d/device" 2>/dev/null || true)
-    case "${V}:${DEV}" in
-        0x037a:0x7603|0x037a:0x7663)
-            HAS_MT7663=1
-            break
-            ;;
-    esac
-done
-
-# Apply sysctl and reload udev rules
-sysctl -p /etc/sysctl.d/99-mt7663-throughput.conf 2>/dev/null || true
-udevadm control --reload-rules 2>/dev/null || true
-
+# Enable SDIO unbind and TCPMSS network tuning services
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload 2>/dev/null || true
     systemctl enable mt7663-shutdown.service 2>/dev/null || true
+    systemctl enable mt7663-network-tune.service 2>/dev/null || true
 fi
 
-if [ "$HAS_MT7663" -eq 1 ]; then
-    echo "MT7663 SDIO hardware detected; activating driver and tuning..."
-    modprobe wlan_mt7663_sdio 2>/dev/null || true
-    udevadm trigger 2>/dev/null || true
+# Reload udev rules without triggering live SDIO handoff on dirty bus state
+udevadm control --reload-rules 2>/dev/null || true
+
+if lsmod | grep -q "^wlan_mt7663_sdio"; then
+    sysctl -p /etc/sysctl.d/99-mt7663-throughput.conf 2>/dev/null || true
     /usr/lib/udev/mt7663-irq-tune.sh 2>/dev/null || true
-    if [ -d /run/systemd/system ]; then
-        systemctl enable --now mt7663-network-tune.service 2>/dev/null || true
-    fi
-    ip link set wlan0 up 2>/dev/null || true
-    # Tidak me-restart NetworkManager/wpa_supplicant: bisa memutus SSH-over-Wi-Fi saat upgrade.
-    # Interface akan dikenali otomatis lewat udev setelah modprobe.
-    echo "mt7663 driver installed successfully! Interface wlan0 is ready."
-else
-    echo "MT7663 hardware not detected; installed in coexistence mode (deferred activation)."
-    if [ -d /run/systemd/system ]; then
-        systemctl enable mt7663-network-tune.service 2>/dev/null || true
-    fi
 fi
+
+echo "mt7663 driver v${VERSION} installed successfully!"
+echo "Please reboot the device to cleanly initialize the MT7663 SDIO driver."

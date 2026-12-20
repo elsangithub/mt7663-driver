@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Universal Armbian Image Coexistence with `mt7668-dkms` (`debian/postinst`, `debian/prerm`, `system/`)**:
   - Removed static `system/etc/modules-load.d/wlan_mt7663_sdio.conf` from the package and added `rm -f /etc/modules-load.d/wlan_mt7663_sdio.conf` cleanup in `postinst` and `prerm`, relying on `depmod -a` + `MODULE_DEVICE_TABLE(sdio, mtk_sdio_ids)` (`0x037a:0x7603`) for hardware-triggered loading via `udev`.
-  - Added `HAS_MT7663` SDIO hardware detection in `debian/postinst`: skips `modprobe wlan_mt7663_sdio`, `udevadm trigger`, `mt7663-irq-tune.sh`, `systemctl start mt7663-network-tune.service`, and `ip link set wlan0 up` when MT7663 hardware is absent (deferred coexistence mode).
+  - Removed live SDIO handoff (`modprobe`, `ip link set wlan0 up`, `systemctl --now`, and unfiltered `udevadm trigger`) from `debian/postinst`; services are enabled for clean reboot initialization, while `sysctl` and `mt7663-irq-tune.sh` run immediately only if `wlan_mt7663_sdio` is already loaded.
   - Added `*mt7663*` driver ownership guard in `system/usr/lib/udev/mt7663-irq-tune.sh` so `wlan*` events from other drivers (e.g. `wlan_mt7668`) exit immediately without modifying IRQ/RPS/XPS.
   - Updated `system/usr/sbin/mt7663-network-tune.sh` (`get_mt7663_interfaces`) to apply `TCPMSS` rules exclusively to interfaces bound to `*mt7663*`.
 
