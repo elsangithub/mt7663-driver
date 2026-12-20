@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed live SDIO handoff (`modprobe`, `ip link set wlan0 up`, `systemctl --now`, and unfiltered `udevadm trigger`) from `debian/postinst`; services are enabled for clean reboot initialization, while `sysctl` and `mt7663-irq-tune.sh` run immediately only if `wlan_mt7663_sdio` is already loaded.
   - Added `*mt7663*` driver ownership guard in `system/usr/lib/udev/mt7663-irq-tune.sh` so `wlan*` events from other drivers (e.g. `wlan_mt7668`) exit immediately without modifying IRQ/RPS/XPS.
   - Updated `system/usr/sbin/mt7663-network-tune.sh` (`get_mt7663_interfaces`) to apply `TCPMSS` rules exclusively to interfaces bound to `*mt7663*`.
+- **Linux 6.18+ `FB_EVENT_BLANK` Build Compatibility (`os/linux/gl_kal.c`)**:
+  - Guarded `wlan_fb_notifier_callback` with `#ifdef FB_EVENT_BLANK` (returning `0` when absent) instead of relying on the removed macro, restoring clean DKMS compilation on Linux `6.18+` without affecting `5.10`/`6.12`.
 
 ## [1.0.16] - 2026-12-03
 
