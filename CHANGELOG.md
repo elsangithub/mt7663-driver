@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.18] - 2026-12-26
+
+### Fixed
+- **Self-Managed `country 99` Regulatory Domain without `TxPwrLimit_MT76x3.dat` (`mgmt/rlm_domain.c`, `os/linux/gl_cfg80211.c`)**:
+  - Decoupled `default_regdom_ww` (`alpha2 = "99"`, `20 dBm` max EIRP via `REG_RULE_LIGHT`, DFS preserved on channels `52–64` and `100–144`), `rlmDomainGetLocalDefaultRegd()`, and `REGULATORY_CUSTOM_REG` / `wiphy_apply_custom_regulatory()` from `CFG_SUPPORT_SINGLE_SKU_LOCAL_DB`.
+  - Unlocks 5 GHz non-DFS channels (`36–48` and `149–165`, including secondary `5805 MHz` / Ch `161`) without `(no IR)` restrictions so `ap0` operates at `HT40+`/`VHT80` with no userspace `country_code` or `rtnl_lock` deadlock risk, while keeping `CFG_SUPPORT_SINGLE_SKU_LOCAL_DB=0` (`TxPwrLimit_MT76x3.dat` disabled).
+
 ## [1.0.17] - 2026-12-13
 
 ### Fixed

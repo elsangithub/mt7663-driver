@@ -5786,12 +5786,10 @@ DOMAIN_SEND_CMD:
 void
 cfg80211_regd_set_wiphy(IN struct wiphy *prWiphy)
 {
-#if (CFG_SUPPORT_SINGLE_SKU_LOCAL_DB == 1)
 #if KERNEL_VERSION(4, 3, 0) <= CFG80211_VERSION_CODE
 	u32 band_idx, ch_idx;
 	struct ieee80211_supported_band *sband;
 	struct ieee80211_channel *chan;
-#endif
 #endif
 	/*
 	 * register callback
@@ -5821,7 +5819,6 @@ cfg80211_regd_set_wiphy(IN struct wiphy *prWiphy)
 	/*
 	 * set REGULATORY_CUSTOM_REG flag
 	 */
-#if (CFG_SUPPORT_SINGLE_SKU_LOCAL_DB == 1)
 #if KERNEL_VERSION(3, 14, 0) > CFG80211_VERSION_CODE
 	/*tells kernel that assign WW as default*/
 	prWiphy->flags |= (WIPHY_FLAG_CUSTOM_REGULATORY);
@@ -5850,8 +5847,6 @@ cfg80211_regd_set_wiphy(IN struct wiphy *prWiphy)
 #endif
 
 	}
-
-#endif
 
 
 	/*

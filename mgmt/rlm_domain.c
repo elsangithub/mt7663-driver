@@ -217,7 +217,6 @@ struct mtk_regd_control g_mtk_regd_control = {
 	.state = REGD_STATE_UNDEFINED
 };
 
-#if (CFG_SUPPORT_SINGLE_SKU_LOCAL_DB == 1)
 const struct ieee80211_regdomain default_regdom_ww = {
 	.n_reg_rules = 6,
 	.alpha2 = "99",
@@ -236,7 +235,6 @@ const struct ieee80211_regdomain default_regdom_ww = {
 	REG_RULE_LIGHT(5745-10, 5825+10, 80, 0),
 	}
 };
-#endif
 
 struct TX_PWR_LIMIT_SECTION {
 	uint8_t ucSectionNum;
@@ -3760,11 +3758,7 @@ const struct ieee80211_regdomain *rlmDomainSearchRegdomainFromLocalDataBase(char
 
 const struct ieee80211_regdomain *rlmDomainGetLocalDefaultRegd(void)
 {
-#if (CFG_SUPPORT_SINGLE_SKU_LOCAL_DB == 1)
 	return &default_regdom_ww;
-#else
-	return NULL;
-#endif
 }
 struct GLUE_INFO *rlmDomainGetGlueInfo(void)
 {
