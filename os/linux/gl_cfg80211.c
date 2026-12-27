@@ -6168,7 +6168,7 @@ int mtk_uninit_ap_role(struct GLUE_INFO *prGlueInfo,
 
 
 #if (CFG_SUPPORT_DFS_MASTER == 1)
-#ifdef MTK_CFG80211_NEW_OPS
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(6, 12, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef,
@@ -6756,7 +6756,7 @@ int mtk_cfg_tdls_oper(struct wiphy *wiphy,
 	return mtk_cfg80211_tdls_oper(wiphy, ndev, peer, oper);
 }
 
-#ifdef MTK_CFG80211_NEW_OPS
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
 		      struct net_device *dev,
 		      const u8 *peer, int link_id, u8 action_code,
@@ -7527,7 +7527,7 @@ int mtk_cfg_start_ap(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_start_ap(wiphy, dev, settings);
 }
 
-#ifdef MTK_CFG80211_NEW_OPS
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(6, 7, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_change_beacon(struct wiphy *wiphy,
 			  struct net_device *dev,
 			  struct cfg80211_ap_update *info)
@@ -7552,7 +7552,7 @@ int mtk_cfg_change_beacon(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
-#ifdef MTK_CFG80211_NEW_OPS
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(6, 7, 0) <= CFG80211_VERSION_CODE)
 	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, &info->beacon);
 #else
 	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, info);
@@ -7607,7 +7607,7 @@ int mtk_cfg_set_wiphy_params(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_set_wiphy_params(wiphy, changed);
 }
 
-#ifdef MTK_CFG80211_NEW_OPS
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_set_bitrate_mask(struct wiphy *wiphy,
 			     struct net_device *dev,
 			     unsigned int link_id,

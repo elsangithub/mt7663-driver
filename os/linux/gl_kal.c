@@ -8272,11 +8272,11 @@ void kalIndicateChannelSwitch(IN struct GLUE_INFO *prGlueInfo,
 	DBGLOG(REQ, STATE, "DFS channel switch to %d\n", ucChannelNum);
 
 	cfg80211_chandef_create(&chandef, prChannel, rChannelType);
-#if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
+#if (KERNEL_VERSION(6, 9, 0) <= LINUX_VERSION_CODE)
 	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef, 0);
-#elif (KERNEL_VERSION(6, 8, 0) <= LINUX_VERSION_CODE)
-	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef, 0, 0);
 #elif (KERNEL_VERSION(6, 3, 0) <= LINUX_VERSION_CODE)
+	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef, 0, 0);
+#elif (KERNEL_VERSION(5, 19, 2) <= LINUX_VERSION_CODE)
 	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef, 0);
 #else
 	cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chandef);

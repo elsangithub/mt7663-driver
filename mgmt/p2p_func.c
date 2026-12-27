@@ -1956,15 +1956,15 @@ void p2pFuncDfsSwitchCh(IN struct ADAPTER *prAdapter,
 	if (prP2PInfo->chandef) {
 		if (prP2PInfo->prDevHandler) {
 			DBGLOG(P2P, INFO, "p2pFuncDfsSwitchCh: Update to OS\n");
-#if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
+#if (KERNEL_VERSION(6, 9, 0) <= LINUX_VERSION_CODE)
 			cfg80211_ch_switch_notify(
 				prP2PInfo->prDevHandler,
 				prP2PInfo->chandef, 0);
-#elif (KERNEL_VERSION(6, 8, 0) <= LINUX_VERSION_CODE)
+#elif (KERNEL_VERSION(6, 3, 0) <= LINUX_VERSION_CODE)
 			cfg80211_ch_switch_notify(
 				prP2PInfo->prDevHandler,
 				prP2PInfo->chandef, 0, 0);
-#elif (KERNEL_VERSION(6, 3, 0) <= LINUX_VERSION_CODE)
+#elif (KERNEL_VERSION(5, 19, 2) <= LINUX_VERSION_CODE)
 			cfg80211_ch_switch_notify(
 				prP2PInfo->prDevHandler,
 				prP2PInfo->chandef, 0);
