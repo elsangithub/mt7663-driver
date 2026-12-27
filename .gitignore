@@ -16,3 +16,4 @@ temuan.md
 *.o.d
 build/
 local-tools/
+CHANGELOG.id.md
