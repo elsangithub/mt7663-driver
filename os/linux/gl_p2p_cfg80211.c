@@ -2616,7 +2616,9 @@ int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
 
 		prGlueP2pDevInfo = prGlueInfo->prP2PDevInfo;
 
+#ifndef MTK_CFG80211_NEW_OPS
 		*cookie = prGlueP2pDevInfo->u8Cookie++;
+#endif
 
 		prMsgChnlReq = cnmMemAlloc(prGlueInfo->prAdapter,
 			RAM_TYPE_MSG, sizeof(struct MSG_P2P_CHNL_REQUEST));
@@ -2741,7 +2743,9 @@ int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 			}
 		}
 		/* The owner of this function please check following line*/
+#ifndef MTK_CFG80211_NEW_OPS
 		*cookie = prGlueInfo->u8Cookie++;
+#endif
 
 		/* Channel & Channel Type & Wait time are ignored. */
 		prMsgTxReq = cnmMemAlloc(prGlueInfo->prAdapter,
