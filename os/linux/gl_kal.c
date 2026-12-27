@@ -1381,7 +1381,7 @@ kalIndicateStatusAndComplete(IN struct GLUE_INFO
 			if (eStatus == WLAN_STATUS_ROAM_OUT_FIND_BEST) {
 #if KERNEL_VERSION(4, 14, 0) <= CFG80211_VERSION_CODE
 				memset(&rRoamInfo, 0, sizeof(struct cfg80211_roam_info));
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 78))
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 0, 0))
 				rRoamInfo.links[0].channel = prChannel;
 				rRoamInfo.links[0].bssid = arBssid;
 #else
