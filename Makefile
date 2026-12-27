@@ -450,7 +450,6 @@ ccflags-y += -DDBG=0
 
 ccflags-y += -Wno-missing-prototypes
 ccflags-y += -Wno-missing-declarations
-ccflags-y += -Wno-incompatible-pointer-types
 ccflags-y += -Wno-implicit-fallthrough
 ccflags-y += -Wno-unused-result
 ccflags-y += -isystem $(shell $(CC) -print-file-name=include)

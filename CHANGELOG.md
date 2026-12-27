@@ -5,12 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.18] - 2026-12-26
+## [1.0.18] - 2026-12-27
 
 ### Fixed
 - **Self-Managed `country 99` Regulatory Domain without `TxPwrLimit_MT76x3.dat` (`mgmt/rlm_domain.c`, `os/linux/gl_cfg80211.c`)**:
   - Decoupled `default_regdom_ww` (`alpha2 = "99"`, `20 dBm` max EIRP via `REG_RULE_LIGHT`, DFS preserved on channels `52–64` and `100–144`), `rlmDomainGetLocalDefaultRegd()`, and `REGULATORY_CUSTOM_REG` / `wiphy_apply_custom_regulatory()` from `CFG_SUPPORT_SINGLE_SKU_LOCAL_DB`.
   - Unlocks 5 GHz non-DFS channels (`36–48` and `149–165`, including secondary `5805 MHz` / Ch `161`) without `(no IR)` restrictions so `ap0` operates at `HT40+`/`VHT80` with no userspace `country_code` or `rtnl_lock` deadlock risk, while keeping `CFG_SUPPORT_SINGLE_SKU_LOCAL_DB=0` (`TxPwrLimit_MT76x3.dat` disabled).
+- **Linux `6.17+` / `6.18.71-ophub` / `7.x` `cfg80211_ops` & `proc_ops` ABI Alignment (`os/linux/include/gl_os.h`, `os/linux/include/gl_cfg80211.h`, `os/linux/gl_cfg80211.c`, `os/linux/gl_proc.c`, `os/linux/gl_kal.c`, `Makefile`)**:
+  - Added centralized `MTK_CFG80211_NEW_OPS` feature macro in `gl_os.h` (auto-enabled for `CFG80211_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)`, manually overridable for backported kernels).
+  - Updated all 17 unify `mtk_cfg_*` wrappers (`add_key`, `get_key`, `del_key`, `set_default_mgmt_key`, `get_station`, `change_station`, `add_station`, `tdls_mgmt`, `del_station`, `remain_on_channel`, `mgmt_tx`, `start_radar_detection`, `change_beacon`, `set_wiphy_params`, `set_bitrate_mask`, `set_txpower`, `get_txpower`) to match `wireless_dev *`, `enum nl80211_key_type`, by-value `u64 cookie`, `cfg80211_ap_update *`, `radio_idx`, and `link_id` signatures while preserving the legacy `#else` path for `<= 6.12`.
+  - Migrated all `file_operations` tables in `gl_proc.c` (14 tables) and `gl_kal.c` (`rMetProcCtrlFops`, `rMetProcPortFops`) to `struct proc_ops` under `LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)`.
+  - Removed `-Wno-incompatible-pointer-types` from `Makefile` so future kernel API mismatches fail loudly at compile time instead of causing silent runtime ABI corruption.
+- **Linux `7.2+` String API & `fb_notifier` Guard (`common/wlan_lib.c`, `os/linux/gl_wext.c`, `os/linux/gl_kal.c`)**:
+  - Replaced all 7 `strncpy()` calls with bounds-safe `memcpy(..., min_t(...))` in `wlan_lib.c` and `strscpy()` in `gl_wext.c`.
+  - Guarded `fb_register_client()` and `fb_unregister_client()` in `gl_kal.c` with `#ifdef FB_EVENT_BLANK` to match `wlan_fb_notifier_callback`.
 
 ## [1.0.17] - 2026-12-13
 

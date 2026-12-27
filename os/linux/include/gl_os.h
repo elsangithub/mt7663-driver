@@ -216,6 +216,12 @@
 #define CFG80211_VERSION_CODE LINUX_VERSION_CODE
 #endif
 
+#ifndef MTK_CFG80211_NEW_OPS
+#if (KERNEL_VERSION(6, 17, 0) <= CFG80211_VERSION_CODE)
+#define MTK_CFG80211_NEW_OPS 1
+#endif
+#endif
+
 #include "version.h"
 #include "config.h"
 

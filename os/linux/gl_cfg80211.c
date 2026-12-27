@@ -6168,34 +6168,21 @@ int mtk_uninit_ap_role(struct GLUE_INFO *prGlueInfo,
 
 
 #if (CFG_SUPPORT_DFS_MASTER == 1)
-#if KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
+				  struct net_device *dev,
+				  struct cfg80211_chan_def *chandef,
+				  unsigned int cac_time_ms, int link_id)
+#elif KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef,
 				  unsigned int cac_time_ms)
-{
-	struct GLUE_INFO *prGlueInfo = NULL;
-	uint8_t state = 0;
-
-	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
-
-	if (!halIsHifStateReady(prGlueInfo->prAdapter, &state)) {
-		DBGLOG(REQ, WARN, "driver is not ready, state:%d\n", state);
-		return -EFAULT;
-	}
-
-	if (mtk_IsP2PNetDevice(prGlueInfo, dev) <= 0) {
-		DBGLOG(REQ, WARN, "STA doesn't support this function\n");
-		return -EFAULT;
-	}
-
-	return mtk_p2p_cfg80211_start_radar_detection(wiphy,
-					dev, chandef, cac_time_ms);
-}
 #else
 int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 				  struct net_device *dev,
 				  struct cfg80211_chan_def *chandef)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
@@ -6212,9 +6199,13 @@ int mtk_cfg_start_radar_detection(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(3, 15, 0) <= CFG80211_VERSION_CODE)
+	return mtk_p2p_cfg80211_start_radar_detection(wiphy,
+					dev, chandef, cac_time_ms);
+#else
 	return mtk_p2p_cfg80211_start_radar_detection(wiphy, dev, chandef);
-}
 #endif
+}
 
 #if KERNEL_VERSION(3, 13, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_channel_switch(struct wiphy *wiphy,
@@ -6424,7 +6415,12 @@ int mtk_cfg_change_iface(struct wiphy *wiphy,
 	return 0;
 }
 
-#if (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_add_key(struct wiphy *wiphy,
+		    struct wireless_dev *wdev, int link_id, u8 key_index,
+		    enum nl80211_key_type type, const u8 *mac_addr,
+		    struct key_params *params)
+#elif (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_add_key(struct wiphy *wiphy,
 		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr,
@@ -6436,8 +6432,15 @@ int mtk_cfg_add_key(struct wiphy *wiphy,
 		    struct key_params *params)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+	bool pairwise = (type == NL80211_KEYTYPE_PAIRWISE);
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6456,7 +6459,12 @@ int mtk_cfg_add_key(struct wiphy *wiphy,
 				    mac_addr, params);
 }
 
-#if (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_get_key(struct wiphy *wiphy,
+		    struct wireless_dev *wdev, int link_id, u8 key_index,
+		    enum nl80211_key_type type, const u8 *mac_addr, void *cookie,
+		    void (*callback)(void *cookie, struct key_params *))
+#elif (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_get_key(struct wiphy *wiphy,
 		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr, void *cookie,
@@ -6468,8 +6476,15 @@ int mtk_cfg_get_key(struct wiphy *wiphy,
 		    void (*callback)(void *cookie, struct key_params *))
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+	bool pairwise = (type == NL80211_KEYTYPE_PAIRWISE);
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6487,7 +6502,11 @@ int mtk_cfg_get_key(struct wiphy *wiphy,
 				    pairwise, mac_addr, cookie, callback);
 }
 
-#if (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_del_key(struct wiphy *wiphy,
+		    struct wireless_dev *wdev, int link_id, u8 key_index,
+		    enum nl80211_key_type type, const u8 *mac_addr)
+#elif (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_del_key(struct wiphy *wiphy,
 		    struct net_device *ndev, int link_id, u8 key_index,
 		    bool pairwise, const u8 *mac_addr)
@@ -6497,8 +6516,15 @@ int mtk_cfg_del_key(struct wiphy *wiphy,
 		    bool pairwise, const u8 *mac_addr)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+	bool pairwise = (type == NL80211_KEYTYPE_PAIRWISE);
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6545,7 +6571,10 @@ int mtk_cfg_set_default_key(struct wiphy *wiphy,
 					    key_index, unicast, multicast);
 }
 
-#if (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_set_default_mgmt_key(struct wiphy *wiphy,
+		struct wireless_dev *wdev, int link_id, u8 key_index)
+#elif (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_set_default_mgmt_key(struct wiphy *wiphy,
 		struct net_device *ndev, int link_id, u8 key_index)
 #else
@@ -6553,8 +6582,14 @@ int mtk_cfg_set_default_mgmt_key(struct wiphy *wiphy,
 		struct net_device *ndev, u8 key_index)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6570,7 +6605,11 @@ int mtk_cfg_set_default_mgmt_key(struct wiphy *wiphy,
 	return -EFAULT;
 }
 
-#if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_get_station(struct wiphy *wiphy,
+			struct wireless_dev *wdev,
+			const u8 *mac, struct station_info *sinfo)
+#elif KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_get_station(struct wiphy *wiphy,
 			struct net_device *ndev,
 			const u8 *mac, struct station_info *sinfo)
@@ -6580,8 +6619,14 @@ int mtk_cfg_get_station(struct wiphy *wiphy,
 			u8 *mac, struct station_info *sinfo)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6598,7 +6643,11 @@ int mtk_cfg_get_station(struct wiphy *wiphy,
 }
 
 #if CFG_SUPPORT_TDLS
-#if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_change_station(struct wiphy *wiphy,
+			   struct wireless_dev *wdev,
+			   const u8 *mac, struct station_parameters *params)
+#elif KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_change_station(struct wiphy *wiphy,
 			   struct net_device *ndev,
 			   const u8 *mac, struct station_parameters *params)
@@ -6608,8 +6657,14 @@ int mtk_cfg_change_station(struct wiphy *wiphy,
 			   u8 *mac, struct station_parameters *params)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6635,7 +6690,11 @@ int mtk_cfg_change_station(struct wiphy *wiphy,
 					   params);
 }
 
-#if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_add_station(struct wiphy *wiphy,
+			struct wireless_dev *wdev,
+			const u8 *mac, struct station_parameters *params)
+#elif KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_add_station(struct wiphy *wiphy,
 			struct net_device *ndev,
 			const u8 *mac, struct station_parameters *params)
@@ -6645,8 +6704,14 @@ int mtk_cfg_add_station(struct wiphy *wiphy,
 			u8 *mac, struct station_parameters *params)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -6691,7 +6756,13 @@ int mtk_cfg_tdls_oper(struct wiphy *wiphy,
 	return mtk_cfg80211_tdls_oper(wiphy, ndev, peer, oper);
 }
 
-#if KERNEL_VERSION(3, 18, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
+		      struct net_device *dev,
+		      const u8 *peer, int link_id, u8 action_code,
+		      u8 dialog_token, u16 status_code, u32 peer_capability,
+		      bool initiator, const u8 *buf, size_t len)
+#elif KERNEL_VERSION(3, 18, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
 		      struct net_device *dev,
 		      const u8 *peer, u8 action_code, u8 dialog_token,
@@ -6726,7 +6797,7 @@ int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
-#if KERNEL_VERSION(3, 18, 0) <= CFG80211_VERSION_CODE
+#if defined(MTK_CFG80211_NEW_OPS) || (KERNEL_VERSION(3, 18, 0) <= CFG80211_VERSION_CODE)
 	return mtk_cfg80211_tdls_mgmt(wiphy, dev, peer, action_code,
 			dialog_token, status_code, peer_capability, initiator,
 			buf, len);
@@ -6742,7 +6813,11 @@ int mtk_cfg_tdls_mgmt(struct wiphy *wiphy,
 }
 #endif /* CFG_SUPPORT_TDLS */
 
-#if (KERNEL_VERSION(3, 19, 0) <= CFG80211_VERSION_CODE)
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_del_station(struct wiphy *wiphy,
+			struct wireless_dev *wdev,
+			struct station_del_parameters *params)
+#elif (KERNEL_VERSION(3, 19, 0) <= CFG80211_VERSION_CODE)
 int mtk_cfg_del_station(struct wiphy *wiphy,
 			struct net_device *ndev,
 			struct station_del_parameters *params)
@@ -6755,8 +6830,14 @@ int mtk_cfg_del_station(struct wiphy *wiphy,
 			struct net_device *ndev, u8 *mac)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	struct net_device *ndev = wdev ? wdev->netdev : NULL;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
+
+	if (!ndev)
+		return -EINVAL;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
 
@@ -7146,6 +7227,33 @@ int mtk_cfg_assoc(struct wiphy *wiphy,
 	return mtk_cfg80211_assoc(wiphy, ndev, req);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_remain_on_channel(struct wiphy *wiphy,
+			      struct wireless_dev *wdev,
+			      struct ieee80211_channel *chan,
+			      unsigned int duration,
+			      u64 cookie, const u8 *rx_addr)
+{
+	struct GLUE_INFO *prGlueInfo = NULL;
+	uint8_t state = 0;
+	u64 u8Cookie = cookie;
+
+	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
+
+	if (!halIsHifStateReady(prGlueInfo->prAdapter, &state)) {
+		DBGLOG(REQ, WARN, "driver is not ready, state:%d\n", state);
+		return -EFAULT;
+	}
+
+	if (mtk_IsP2PNetDevice(prGlueInfo, wdev->netdev) > 0) {
+		return mtk_p2p_cfg80211_remain_on_channel(wiphy, wdev, chan,
+				duration, &u8Cookie);
+	}
+	/* STA Mode */
+	return mtk_cfg80211_remain_on_channel(wiphy, wdev, chan,
+					      duration, &u8Cookie);
+}
+#else
 int mtk_cfg_remain_on_channel(struct wiphy *wiphy,
 			      struct wireless_dev *wdev,
 			      struct ieee80211_channel *chan,
@@ -7169,6 +7277,7 @@ int mtk_cfg_remain_on_channel(struct wiphy *wiphy,
 	return mtk_cfg80211_remain_on_channel(wiphy, wdev, chan,
 					      duration, cookie);
 }
+#endif
 
 int mtk_cfg_cancel_remain_on_channel(struct wiphy *wiphy,
 				     struct wireless_dev *wdev, u64 cookie)
@@ -7193,7 +7302,11 @@ int mtk_cfg_cancel_remain_on_channel(struct wiphy *wiphy,
 			cookie);
 }
 
-#if KERNEL_VERSION(3, 14, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_mgmt_tx(struct wiphy *wiphy,
+		    struct wireless_dev *wdev,
+		    struct cfg80211_mgmt_tx_params *params, u64 cookie)
+#elif KERNEL_VERSION(3, 14, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_mgmt_tx(struct wiphy *wiphy,
 		    struct wireless_dev *wdev,
 		    struct cfg80211_mgmt_tx_params *params, u64 *cookie)
@@ -7205,6 +7318,9 @@ int mtk_cfg_mgmt_tx(struct wiphy *wiphy,
 		    bool dont_wait_for_ack, u64 *cookie)
 #endif
 {
+#ifdef MTK_CFG80211_NEW_OPS
+	u64 u8Cookie = cookie;
+#endif
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
 
@@ -7215,7 +7331,13 @@ int mtk_cfg_mgmt_tx(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
-#if KERNEL_VERSION(3, 14, 0) <= CFG80211_VERSION_CODE
+#ifdef MTK_CFG80211_NEW_OPS
+	if (mtk_IsP2PNetDevice(prGlueInfo, wdev->netdev) > 0)
+		return mtk_p2p_cfg80211_mgmt_tx(wiphy, wdev, params,
+						&u8Cookie);
+	/* STA Mode */
+	return mtk_cfg80211_mgmt_tx(wiphy, wdev, params, &u8Cookie);
+#elif KERNEL_VERSION(3, 14, 0) <= CFG80211_VERSION_CODE
 	if (mtk_IsP2PNetDevice(prGlueInfo, wdev->netdev) > 0)
 		return mtk_p2p_cfg80211_mgmt_tx(wiphy, wdev, params,
 						cookie);
@@ -7405,9 +7527,15 @@ int mtk_cfg_start_ap(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_start_ap(wiphy, dev, settings);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_change_beacon(struct wiphy *wiphy,
+			  struct net_device *dev,
+			  struct cfg80211_ap_update *info)
+#else
 int mtk_cfg_change_beacon(struct wiphy *wiphy,
 			  struct net_device *dev,
 			  struct cfg80211_beacon_data *info)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
@@ -7424,7 +7552,11 @@ int mtk_cfg_change_beacon(struct wiphy *wiphy,
 		return -EFAULT;
 	}
 
+#ifdef MTK_CFG80211_NEW_OPS
+	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, &info->beacon);
+#else
 	return mtk_p2p_cfg80211_change_beacon(wiphy, dev, info);
+#endif
 }
 
 #if (KERNEL_VERSION(6, 0, 0) <= CFG80211_VERSION_CODE)
@@ -7453,8 +7585,13 @@ int mtk_cfg_stop_ap(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_stop_ap(wiphy, dev);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_set_wiphy_params(struct wiphy *wiphy,
+			     int radio_idx, u32 changed)
+#else
 int mtk_cfg_set_wiphy_params(struct wiphy *wiphy,
 			     u32 changed)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
@@ -7470,10 +7607,18 @@ int mtk_cfg_set_wiphy_params(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_set_wiphy_params(wiphy, changed);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_set_bitrate_mask(struct wiphy *wiphy,
+			     struct net_device *dev,
+			     unsigned int link_id,
+			     const u8 *peer,
+			     const struct cfg80211_bitrate_mask *mask)
+#else
 int mtk_cfg_set_bitrate_mask(struct wiphy *wiphy,
 			     struct net_device *dev,
 			     const u8 *peer,
 			     const struct cfg80211_bitrate_mask *mask)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
@@ -7494,9 +7639,15 @@ int mtk_cfg_set_bitrate_mask(struct wiphy *wiphy,
 			mask);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_set_txpower(struct wiphy *wiphy,
+			struct wireless_dev *wdev, int radio_idx,
+			enum nl80211_tx_power_setting type, int mbm)
+#else
 int mtk_cfg_set_txpower(struct wiphy *wiphy,
 			struct wireless_dev *wdev,
 			enum nl80211_tx_power_setting type, int mbm)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;
@@ -7516,9 +7667,15 @@ int mtk_cfg_set_txpower(struct wiphy *wiphy,
 	return mtk_p2p_cfg80211_set_txpower(wiphy, wdev, type, mbm);
 }
 
+#ifdef MTK_CFG80211_NEW_OPS
+int mtk_cfg_get_txpower(struct wiphy *wiphy,
+			struct wireless_dev *wdev, int radio_idx,
+			unsigned int link_id, int *dbm)
+#else
 int mtk_cfg_get_txpower(struct wiphy *wiphy,
 			struct wireless_dev *wdev,
 			int *dbm)
+#endif
 {
 	struct GLUE_INFO *prGlueInfo = NULL;
 	uint8_t state = 0;

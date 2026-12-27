@@ -6478,6 +6478,15 @@ const struct file_operations rMetProcFops = {
 	.write = kalMetWriteProcfs
 };
 #endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0))
+const struct proc_ops rMetProcCtrlFops = {
+	.proc_write = kalMetCtrlWriteProcfs
+};
+
+const struct proc_ops rMetProcPortFops = {
+	.proc_write = kalMetPortWriteProcfs
+};
+#else
 const struct file_operations rMetProcCtrlFops = {
 	.write = kalMetCtrlWriteProcfs
 };
@@ -6485,6 +6494,7 @@ const struct file_operations rMetProcCtrlFops = {
 const struct file_operations rMetProcPortFops = {
 	.write = kalMetPortWriteProcfs
 };
+#endif
 
 int kalMetInitProcfs(IN struct GLUE_INFO *prGlueInfo)
 {
@@ -8188,6 +8198,7 @@ static int wlan_fb_notifier_callback(struct notifier_block
 
 int32_t kalFbNotifierReg(IN struct GLUE_INFO *prGlueInfo)
 {
+#ifdef FB_EVENT_BLANK
 	int32_t i4Ret;
 
 	wlan_fb_notifier_priv_data = prGlueInfo;
@@ -8200,12 +8211,17 @@ int32_t kalFbNotifierReg(IN struct GLUE_INFO *prGlueInfo)
 	else
 		DBGLOG(SW4, TRACE, "Register wlan_fb_notifier succeed\n");
 	return i4Ret;
+#else
+	return 0;
+#endif
 }
 
 void kalFbNotifierUnReg(void)
 {
+#ifdef FB_EVENT_BLANK
 	fb_unregister_client(&wlan_fb_notifier);
 	wlan_fb_notifier_priv_data = NULL;
+#endif
 }
 
 #if CFG_SUPPORT_DFS
