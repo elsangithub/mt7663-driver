@@ -3375,9 +3375,9 @@ uint8_t rsnApCheckSaQueryTimeout(IN struct ADAPTER
  */
 /*----------------------------------------------------------------------------*/
 void rsnApStartSaQueryTimer(IN struct ADAPTER *prAdapter,
-			    IN struct STA_RECORD *prStaRec,
 			    IN unsigned long ulParamPtr)
 {
+	struct STA_RECORD *prStaRec = (struct STA_RECORD *)ulParamPtr;
 	struct BSS_INFO *prBssInfo;
 	struct MSDU_INFO *prMsduInfo;
 	struct ACTION_SA_QUERY_FRAME *prTxFrame;
@@ -3489,12 +3489,12 @@ void rsnApStartSaQuery(IN struct ADAPTER *prAdapter,
 			  &prStaRec->rPmfCfg.rSAQueryTimer);
 	cnmTimerInitTimer(prAdapter,
 			  &prStaRec->rPmfCfg.rSAQueryTimer,
-			(PFN_MGMT_TIMEOUT_FUNC)rsnApStartSaQueryTimer,
-				 (unsigned long) prStaRec);
+			  rsnApStartSaQueryTimer,
+			  (unsigned long)prStaRec);
 
 	if (prStaRec->rPmfCfg.u4SAQueryCount == 0)
-		rsnApStartSaQueryTimer(prAdapter, prStaRec,
-				       (unsigned long)NULL);
+		rsnApStartSaQueryTimer(prAdapter,
+				       (unsigned long)prStaRec);
 }
 
 /*----------------------------------------------------------------------------*/

@@ -8152,6 +8152,7 @@ int32_t kalPerMonSetForceEnableFlag(uint8_t uFlag)
 	return 0;
 }
 
+#ifdef FB_EVENT_BLANK
 static int wlan_fb_notifier_callback(struct notifier_block
 				     *self, unsigned long event, void *data)
 {
@@ -8161,12 +8162,8 @@ static int wlan_fb_notifier_callback(struct notifier_block
 				       wlan_fb_notifier_priv_data;
 
 	/* If we aren't interested in this event, skip it immediately ... */
-#ifdef FB_EVENT_BLANK
 	if ((event != FB_EVENT_BLANK) || !prGlueInfo)
 		return 0;
-#else
-	return 0;
-#endif
 
 	if (kalHaltTryLock())
 		return 0;
@@ -8195,6 +8192,7 @@ static int wlan_fb_notifier_callback(struct notifier_block
 	kalHaltUnlock();
 	return 0;
 }
+#endif
 
 int32_t kalFbNotifierReg(IN struct GLUE_INFO *prGlueInfo)
 {
