@@ -18,7 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed `-Wno-incompatible-pointer-types` from `Makefile` so future kernel API mismatches fail loudly at compile time instead of causing silent runtime ABI corruption.
 - **Linux `7.2+` String API & `fb_notifier` Guard (`common/wlan_lib.c`, `os/linux/gl_wext.c`, `os/linux/gl_kal.c`)**:
   - Replaced all 7 `strncpy()` calls with bounds-safe `memcpy(..., min_t(...))` in `wlan_lib.c` and `strscpy()` in `gl_wext.c`.
-  - Guarded `fb_register_client()` and `fb_unregister_client()` in `gl_kal.c` with `#ifdef FB_EVENT_BLANK` to match `wlan_fb_notifier_callback`.
+  - Guarded `wlan_fb_notifier_callback()`, `fb_register_client()`, and `fb_unregister_client()` in `gl_kal.c` with `#ifdef FB_EVENT_BLANK` (eliminating `-Wunused-function` on `6.18+`).
+- **Multi-LTS Kernel Guard Alignment (`os/linux/include/gl_cfg80211.h`, `os/linux/gl_cfg80211.c`, `os/linux/gl_kal.c`, `mgmt/p2p_func.c`)**:
+  - Restored missing `mtk_cfg_tdls_mgmt` / `mtk_cfg_mgmt_tx` prototype lines on legacy `#elif` branches.
+  - Aligned exact version thresholds verified against `ophub/kernel` headers (`5.10.276`, `5.15.227`, `6.1.196`, `6.6.166`, `6.12.123`, `6.18.71`): `tdls_mgmt` & `set_bitrate_mask` (`>= 6.0`), `cfg80211_ch_switch_notify` (`>= 6.9` 3-arg, `>= 6.3` 4-arg, `>= 5.19.2` 3-arg, `< 5.19.2` 2-arg), `change_beacon` (`>= 6.7`), `start_radar_detection` (`>= 6.12`), and `cfg80211_roam_info.links` (`>= 6.0`, fixing `5.15.227`).
+- **RSN Timer Signature & Compiler Warning Cleanup (`mgmt/rsn.c`, `include/debug.h`, `os/linux/include/gl_kal.h`, `os/linux/gl_vendor.c`, `os/linux/gl_wext_priv.c`)**:
+  - Updated `rsnApStartSaQueryTimer()` to match `PFN_MGMT_TIMEOUT_FUNC` (`ADAPTER *, unsigned long`) and removed the unsafe function-pointer cast (`-Wcast-function-type`).
+  - Converted empty no-op macros (`ASSERT*` when `BUILD_QA_DBG=0`, `KAL_WAKE_*` when `CFG_ENABLE_WAKE_LOCK=0`) to `do {} while (0)` (`-Wempty-body`).
+  - Added `#undef STR` before local macro definition in `gl_vendor.c` and copied `pcCommand` into `acCmdCopy[64]` before `snprintf()` in `gl_wext_priv.c` (`-Wrestrict`).
+
+### Changed
+- **DKMS Parallel Build Cap (`dkms.conf`)**:
+  - Changed `MAKE[0]` from `-j$(nproc)` to `-j3` to reduce peak load and USB/power stress on ARM STBs during kernel module builds.
 
 ## [1.0.17] - 2026-12-13
 
