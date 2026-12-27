@@ -14697,10 +14697,13 @@ static int priv_driver_noise_histogram(IN struct net_device *prNetDev,
 		TRUE, TRUE, TRUE, &u4BufLen);
 
 	if (u4Status == WLAN_STATUS_NOT_SUPPORTED) {
+		char acCmdCopy[64];
+
+		strscpy(acCmdCopy, pcCommand, sizeof(acCmdCopy));
 		i4BytesWritten += snprintf(pcCommand + i4BytesWritten,
 			i4TotalLen - i4BytesWritten,
 			"\nThis fw version does not support priv command: %s\n",
-			pcCommand);
+			acCmdCopy);
 	} else if ((u4Status != WLAN_STATUS_SUCCESS)
 			&& (u4Status != WLAN_STATUS_PENDING)) {
 		i4BytesWritten += snprintf(pcCommand + i4BytesWritten,

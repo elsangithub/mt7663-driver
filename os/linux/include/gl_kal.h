@@ -664,10 +664,10 @@ static inline void kalCfg80211ScanDone(struct cfg80211_scan_request *request,
 #else
 #define KAL_WAKE_LOCK_INIT(_prAdapter, _prWakeLock, _pcName)
 #define KAL_WAKE_LOCK_DESTROY(_prAdapter, _prWakeLock)
-#define KAL_WAKE_LOCK(_prAdapter, _prWakeLock)
-#define KAL_WAKE_LOCK_TIMEOUT(_prAdapter, _prWakeLock, _u4Timeout)
-#define KAL_WAKE_UNLOCK(_prAdapter, _prWakeLock)
-#define KAL_WAKE_LOCK_ACTIVE(_prAdapter, _prWakeLock)
+#define KAL_WAKE_LOCK(_prAdapter, _prWakeLock) do {} while (0)
+#define KAL_WAKE_LOCK_TIMEOUT(_prAdapter, _prWakeLock, _u4Timeout) do {} while (0)
+#define KAL_WAKE_UNLOCK(_prAdapter, _prWakeLock) do {} while (0)
+#define KAL_WAKE_LOCK_ACTIVE(_prAdapter, _prWakeLock) do {} while (0)
 #endif
 
 /*----------------------------------------------------------------------------*/
